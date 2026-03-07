@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS & STT Service - Voice AI Platform</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎙️ Voice AI Platform</h1>
+            <p class="subtitle">Text-to-Speech & Speech-to-Text Service</p>
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="tts">
+                🔊 Text to Speech
+            </button>
+            <button class="tab-button" data-tab="stt">
+                🎤 Speech to Text
+            </button>
+            <button class="tab-button" data-tab="live">
+                🎙️ Live Transcription
+            </button>
+            <button class="tab-button" data-tab="voice">
+                👤 Voice Cloning
+            </button>
+            <button class="tab-button" data-tab="chat">
+                🤖 AI Chat
+            </button>
+        </nav>
+
+        <!-- TTS Tab -->
+        <div class="tab-content active" id="tts-tab">
+            <div class="card">
+                <h2>Text to Speech</h2>
+                <p class="description">Convert text to natural-sounding speech</p>
+                
+                <div class="form-group">
+                    <label for="ttsText">Enter Text:</label>
+                    <textarea 
+                        id="ttsText" 
+                        placeholder="Type or paste text here..."
+                        rows="6"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> / 5000 characters
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceSelect">Select Voice:</label>
+                    <select id="voiceSelect">
+                        <option value="default">Default Voice</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="languageSelect">Language:</label>
+                    <select id="languageSelect">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                        <option value="pt">Portuguese</option>
+                        <option value="pl">Polish</option>
+                        <option value="tr">Turkish</option>
+                        <option value="ru">Russian</option>
+                        <option value="nl">Dutch</option>
+                        <option value="cs">Czech</option>
+                        <option value="ar">Arabic</option>
+                        <option value="zh-cn">Chinese</option>
+                        <option value="ja">Japanese</option>
+                        <option value="ko">Korean</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button id="generateBtn" class="btn btn-primary">
+                        🎵 Generate Speech
+                    </button>
+                    <button id="stopBtn" class="btn btn-secondary" disabled>
+                        ⏹️ Stop
+                    </button>
+                </div>
+
+                <div id="ttsStatus" class="status-message"></div>
+
+                <!-- Audio Player -->
+                <div id="audioPlayer" class="audio-player" style="display: none;">
+                    <h3>Generated Audio</h3>
+                    <audio id="audioElement" controls></audio>
+                    <button id="downloadBtn" class="btn btn-secondary">
+                        💾 Download Audio
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STT Tab -->
+        <div class="tab-content" id="stt-tab">
+            <div class="card">
+                <h2>Speech to Text</h2>
+                <p class="description">Transcribe audio files to text</p>
+
+                <div class="form-group">
+                    <label for="audioFile">Upload Audio File:</label>
+                    <div class="file-upload">
+                        <input 
+                            type="file" 
+                            id="audioFile" 
+                            accept="audio/*"
+                            style="display: none;"
+                        >
+                        <button id="audioFileBtn" class="btn btn-secondary">
+                            📁 Choose Audio File
+                        </button>
+                        <span id="audioFileName" class="file-name">No file selected</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="sttLanguageSelect">Language (optional):</label>
+                    <select id="sttLanguageSelect">
+                        <option value="">Auto-detect</option>
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                        <option value="pt">Portuguese</option>
+                        <option value="pl">Polish</option>
+                        <option value="tr">Turkish</option>
+                        <option value="ru">Russian</option>
+                        <option value="nl">Dutch</option>
+                        <option value="cs">Czech</option>
+                        <option value="ar">Arabic</option>
+                        <option value="zh">Chinese</option>
+                        <option value="ja">Japanese</option>
+                        <option value="ko">Korean</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskSelect">Task:</label>
+                    <select id="taskSelect">
+                        <option value="transcribe">Transcribe (original language)</option>
+                        <option value="translate">Translate to English</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button id="transcribeBtn" class="btn btn-primary" disabled>
+                        🎤 Transcribe Audio
+                    </button>
+                    <button id="detectLangBtn" class="btn btn-secondary" disabled>
+                        🌍 Detect Language
+                    </button>
+                </div>
+
+                <div id="sttStatus" class="status-message"></div>
+
+                <!-- Transcription Result -->
+                <div id="transcriptionResult" class="result-box" style="display: none;">
+                    <h3>Transcription Result</h3>
+                    <div class="result-meta">
+                        <span>Language: <strong id="detectedLanguage">-</strong></span>
+                        <span>Duration: <strong id="audioDuration">-</strong></span>
+                    </div>
+                    <div class="result-text">
+                        <textarea id="transcriptionText" readonly rows="10"></textarea>
+                    </div>
+                    <button id="copyTranscriptBtn" class="btn btn-secondary">
+                        📋 Copy to Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Transcription Tab -->
+        <div class="tab-content" id="live-tab">
+            <div class="card">
+                <h2>Live Transcription</h2>
+                <p class="description">Real-time speech-to-text from your microphone</p>
+
+                <div class="form-group">
+                    <label for="liveLanguageSelect">Language:</label>
+                    <select id="liveLanguageSelect">
+                        <option value="">Auto-detect</option>
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                        <option value="pt">Portuguese</option>
+                        <option value="pl">Polish</option>
+                        <option value="tr">Turkish</option>
+                        <option value="ru">Russian</option>
+                        <option value="nl">Dutch</option>
+                        <option value="cs">Czech</option>
+                        <option value="ar">Arabic</option>
+                        <option value="zh">Chinese</option>
+                        <option value="ja">Japanese</option>
+                        <option value="ko">Korean</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button id="startRecordingBtn" class="btn btn-primary">
+                        🎙️ Start Recording
+                    </button>
+                    <button id="stopRecordingBtn" class="btn btn-secondary" disabled>
+                        ⏹️ Stop Recording
+                    </button>
+                </div>
+
+                <div id="liveStatus" class="status-message"></div>
+
+                <!-- Audio Visualization -->
+                <div id="audioVisualization" class="audio-visualization" style="display: none;">
+                    <div class="recording-indicator">
+                        <span class="recording-dot"></span>
+                        <span>Recording...</span>
+                    </div>
+                    <canvas id="audioCanvas" width="600" height="100"></canvas>
+                </div>
+
+                <!-- Live Transcript Display -->
+                <div class="transcript-container">
+                    <h3>Transcript</h3>
+                    <div id="liveTranscript" class="transcript-box">
+                        <p class="placeholder">Your transcribed text will appear here...</p>
+                    </div>
+                    <div class="transcript-actions">
+                        <button id="clearTranscriptBtn" class="btn btn-secondary" disabled>
+                            🗑️ Clear
+                        </button>
+                        <button id="copyTranscriptBtn" class="btn btn-secondary" disabled>
+                            📋 Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Cloning Tab -->
+        <div class="tab-content" id="voice-tab">
+            <div class="card">
+                <h2>Voice Cloning</h2>
+                <p class="description">Upload audio samples to create custom voices</p>
+
+                <div class="form-group">
+                    <label for="voiceId">Voice Name:</label>
+                    <input 
+                        type="text" 
+                        id="voiceId" 
+                        placeholder="e.g., my_voice"
+                        pattern="[a-zA-Z0-9_-]+"
+                    >
+                    <small>Use only letters, numbers, hyphens, and underscores</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceDescription">Description (optional):</label>
+                    <input 
+                        type="text" 
+                        id="voiceDescription" 
+                        placeholder="e.g., Male voice, American accent"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="voiceAudioFile">Upload Voice Sample:</label>
+                    <div class="file-upload">
+                        <input 
+                            type="file" 
+                            id="voiceAudioFile" 
+                            accept="audio/*"
+                            style="display: none;"
+                        >
+                        <button id="voiceAudioFileBtn" class="btn btn-secondary">
+                            📁 Choose Audio File
+                        </button>
+                        <span id="voiceAudioFileName" class="file-name">No file selected</span>
+                    </div>
+                    <small>Recommended: 6-10 seconds of clear speech</small>
+                </div>
+
+                <div class="button-group">
+                    <button id="uploadVoiceBtn" class="btn btn-primary" disabled>
+                        ⬆️ Upload Voice
+                    </button>
+                </div>
+
+                <div id="voiceStatus" class="status-message"></div>
+
+                <!-- Voice List -->
+                <div class="voice-list">
+                    <h3>Available Voices</h3>
+                    <div id="voiceListContainer">
+                        <p class="loading">Loading voices...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- AI Chat Tab -->
+        <div class="tab-content" id="chat-tab">
+            <div class="card">
+                <h2>🤖 AI Chat Assistant</h2>
+                <p class="description">Chat with AI using text or voice</p>
+                
+                <!-- Mode Toggle -->
+                <div class="form-group">
+                    <label>Chat Mode:</label>
+                    <div class="mode-toggle">
+                        <button id="chatTextModeBtn" class="mode-btn active" data-mode="text">
+                            💬 Text
+                        </button>
+                        <button id="chatVoiceModeBtn" class="mode-btn" data-mode="voice">
+                            🎤 Voice
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">👋</div>
+                        <p>Welcome! I'm your AI assistant.</p>
+                        <p class="hint">You can chat with me using text or voice.</p>
+                    </div>
+                </div>
+
+                <!-- Text Input Area -->
+                <div id="chatTextInput" class="chat-input-area active">
+                    <div class="form-group">
+                        <textarea 
+                            id="chatMessageInput" 
+                            placeholder="Type your message here..." 
+                            rows="3"
+                            maxlength="5000"
+                        ></textarea>
+                        <div class="char-count">
+                            <span id="chatCharCount">0</span> / 5000 characters
+                        </div>
+                    </div>
+                    <div class="button-group">
+                        <button id="chatSendBtn" class="btn btn-primary">
+                            📤 Send Message
+                        </button>
+                        <button id="chatClearBtn" class="btn btn-secondary">
+                            🗑️ Clear History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Voice Input Area -->
+                <div id="chatVoiceInput" class="chat-input-area">
+                    <div class="voice-controls">
+                        <button id="chatRecordBtn" class="btn btn-record">
+                            <span class="mic-icon">🎤</span>
+                            <span class="record-status">Click to speak</span>
+                        </button>
+                    </div>
+                    <div id="chatVoiceTranscript" class="voice-transcript"></div>
+                    <div class="button-group">
+                        <button id="chatVoiceClearBtn" class="btn btn-secondary">
+                            🗑️ Clear History
+                        </button>
+                    </div>
+                </div>
+
+                <div id="chatStatus" class="status-message"></div>
+
+                <!-- Chat Settings -->
+                <details class="chat-settings">
+                    <summary>⚙️ Chat Settings</summary>
+                    <div class="form-group">
+                        <label for="chatVoiceSelect">Voice for TTS:</label>
+                        <select id="chatVoiceSelect">
+                            <option value="default">Default Voice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="chatLanguageSelect">Language:</label>
+                        <select id="chatLanguageSelect">
+                            <option value="en">English</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="it">Italian</option>
+                            <option value="pt">Portuguese</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="chatAutoPlay" checked>
+                            Auto-play voice responses
+                        </label>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by Coqui XTTS v2 & OpenAI Whisper</p>
+            <p>
+                <a href="/docs" target="_blank">API Documentation</a> | 
+                <a href="/status" target="_blank">Service Status</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

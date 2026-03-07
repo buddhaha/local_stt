@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  tts-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tts-service:latest
+    container_name: tts-service
+    runtime: nvidia
+    environment:
+      # NVIDIA GPU settings
+      - NVIDIA_VISIBLE_DEVICES=all
+      - CUDA_VISIBLE_DEVICES=0
+      
+      # Model configuration
+      - MODEL_NAME=tts_models/multilingual/multi-dataset/xtts_v2
+      - MODEL_CACHE_DIR=/app/models
+      - VOICE_CACHE_DIR=/app/voices
+      
+      # GPU configuration
+      - USE_GPU=true
+      - GPU_DEVICE=cuda:0
+      - USE_FP16=true
+      
+      # Audio configuration
+      - SAMPLE_RATE=24000
+      - CHUNK_SIZE_MS=40
+      
+      # Server configuration
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+      
+      # Resource limits
+      - MAX_CONNECTIONS=10
+      - MAX_QUEUE_SIZE=100
+      - MAX_TEXT_LENGTH=5000
+      
+      # CORS
+      - CORS_ORIGINS=["*"]
+    
+    ports:
+      - "8000:8000"
+    
+    volumes:
+      # Persistent storage for models and voices
+      - ./models:/app/models
+      - ./voices:/app/voices
+      - ./logs:/app/logs
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '4'
+          memory: 16G
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    networks:
+      - tts-network
+
+networks:
+  tts-network:
+    driver: bridge
+

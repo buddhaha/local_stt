@@ -1,0 +1,48 @@
+# Python version requirement: 3.10 or higher
+# Note: Python 3.9 is NOT supported due to TTS/spacy compilation issues
+
+# Core dependencies
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+websockets>=12.0
+python-multipart>=0.0.6
+aiofiles>=23.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# TTS and Audio
+# IMPORTANT: Install in this order to avoid dependency conflicts:
+# 1. PyTorch 2.1.x (NOT 2.6+): pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu  (macOS/CPU)
+#                              pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cu121  (GPU)
+# 2. Transformers: pip install transformers==4.33.0
+# 3. TTS: pip install TTS>=0.22.0
+# 4. Others: pip install -r requirements.txt
+#
+# Note: PyTorch 2.6+ has breaking changes with weights_only=True by default
+#       TTS library requires PyTorch 2.1.x for compatibility
+
+transformers==4.33.0
+TTS>=0.22.0
+torch==2.1.2
+torchaudio==2.1.2
+numpy>=1.24.0,<2.0.0
+soundfile>=0.12.0
+librosa>=0.10.0
+
+# Speech-to-Text (Whisper)
+openai-whisper>=20231117
+# Whisper dependencies (usually auto-installed but listed for clarity)
+ffmpeg-python>=0.2.0
+tiktoken>=0.5.0
+
+# Utilities
+python-dotenv>=1.0.0
+httpx>=0.25.0
+
+# Development and testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+black>=23.0.0
+flake8>=6.1.0
+mypy>=1.5.0
