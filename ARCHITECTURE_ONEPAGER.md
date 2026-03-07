@@ -716,8 +716,6 @@ open http://localhost:8000
 
 **Built for**: NVIDIA DGX Spark (ARM64 + GPU)  
 **Version**: 2.0.0  
-**License**: [Your License]  
-**Contact**: [Your Contact]
 
 ---
 

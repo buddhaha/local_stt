@@ -421,14 +421,13 @@ Typical performance on NVIDIA DGX Spark:
 ## Future Enhancements
 
 Planned features:
-- [ ] Multi-language support
-- [ ] Conversation export (JSON, PDF)
-- [ ] Voice activity detection (VAD)
-- [ ] Custom model selection per session
-- [ ] Conversation branching
-- [ ] Image input support
-- [ ] Code syntax highlighting in responses
-- [ ] Conversation search
+- [ ] Real time text streaming (TTS)
+- [ ] Real time voice streaming (STT)
+- [ ] RAG
+- [ ] Document processing
+- [ ] OCR
+
+
 
 ## Support
 
@@ -437,7 +436,3 @@ For issues or questions:
 2. Review server logs: `tail -f logs/app.log`
 3. Test LLM endpoint independently
 4. Check WebSocket connection in browser DevTools
-
-## License
-
-This feature is part of the Voice AI Platform and follows the same license terms.

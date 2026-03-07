@@ -692,7 +692,7 @@ wscat -c ws://localhost:8000/ws/tts
 
 ## License
 
-[Your License Here]
+WTFPL [DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE]
 
 ## Support
 
